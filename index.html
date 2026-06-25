@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f1ec">
+<title>멈칫</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23B5791A'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%E2%9C%8B%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f3f1ec; --surface:#ffffff; --surface2:#f3f1ec;
+    --ink:#1c1b18; --ink2:#3c3a34; --sub:#6e6a60; --hint:#9a958a;
+    --line:rgba(28,27,24,0.10); --line2:rgba(28,27,24,0.18);
+    --green:#2e7d54; --greenBg:#e3f1e8;
+    --amber:#b5791a; --amberBg:#f7ecd7;
+    --red:#b23a35; --redBg:#f7e2e0;
+    --blue:#2f6db0; --blueBg:#e3edf7;
+    --r-md:10px; --r-lg:14px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#1a1a18; --surface:#262624; --surface2:#2f2f2c;
+      --ink:#ededeb; --ink2:#d6d4cd; --sub:#b4b2a9; --hint:#888780;
+      --line:rgba(255,255,255,0.12); --line2:rgba(255,255,255,0.2);
+      --green:#5dcaa5; --greenBg:#0e3d2c;
+      --amber:#e8a83c; --amberBg:#3d2f12;
+      --red:#e58a86; --redBg:#3d1f1d;
+      --blue:#7bb0e8; --blueBg:#13283d;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    font-size:15px;line-height:1.5;padding:18px 12px 24px}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;transition:transform .05s}
+  button:active{transform:scale(0.97)}
+  input{font-family:inherit;font-size:14px;color:var(--ink);width:100%;
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+  input:focus{border-color:var(--green)}
+  .shell{max-width:380px;margin:0 auto}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:16px}
+  .brandrow{display:flex;align-items:center;gap:9px}
+  .logo{width:34px;height:34px;border-radius:11px;background:var(--amberBg);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .brandname{font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-0.5px}
+  .slogan{font-size:12.5px;color:var(--sub);font-weight:500}
+  .phone{background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:hidden;min-height:540px;display:flex;flex-direction:column;position:relative}
+  .screen{flex:1;display:flex;flex-direction:column}
+  .pad{padding:20px}
+  .muted{font-size:12px;color:var(--sub)}
+  .hint{font-size:11px;color:var(--hint)}
+  .ttl{font-size:15px;font-weight:600;color:var(--ink);margin:0}
+  .big{font-size:34px;font-weight:700;letter-spacing:-0.5px;margin:0}
+  .bar{height:7px;background:rgba(120,120,110,0.2);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:99px;transition:width .4s}
+  .card{border:1px solid var(--line);border-radius:14px;padding:13px}
+  .pill{font-size:11px;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .nav{border-top:1px solid var(--line);display:flex;background:var(--surface)}
+  .nav button{flex:1;padding:9px 0 11px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--hint);font-size:10px}
+  .nav button.on{color:var(--green);font-weight:500}
+  .nav svg{width:19px;height:19px}
+  .toast{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:10px 16px;border-radius:99px;white-space:nowrap;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
+  .ico{width:1em;height:1em;vertical-align:-0.13em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .btn{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:500;padding:12px;display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+  .btn.primary{background:var(--green);color:#fff;border:none}
+  .btn.dash{border-style:dashed}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .metric{background:var(--surface2);border-radius:10px;padding:13px;text-align:center}
+  .metric .v{font-size:21px;font-weight:600;margin:0}
+  .opt{flex:1;padding:8px;border-radius:8px;font-size:12px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--sub)}
+  .row{display:flex;justify-content:space-between;align-items:center}
+  .barwrap{position:relative;width:100%;height:200px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="brand">
+    <div class="brandrow">
+      <div class="logo">✋</div>
+      <div class="brandname">멈칫</div>
+    </div>
+    <div class="slogan">쓰기 전에 멈칫, 절약은 저절로</div>
+  </div>
+  <div class="phone">
+    <div class="screen" id="screen"></div>
+    <div class="toast" id="toast"></div>
+    <nav class="nav" id="nav"></nav>
+  </div>
+</div>
+<script>
+"use strict";
+
+// ── SVG 아이콘 (의존성 없이 인라인) ───────────────────────────
+var IC = {
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  hourglass:'<path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
+  wallet:'<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4M3 5v14a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-4"/><path d="M18 12a1 1 0 0 0 0 2h3v-2z"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.95-4.57.5-6 0 2.31 1.18 3.5 2.5 5 1.32 1.5 2.5 2.69 2.5 5a5 5 0 0 1-10 0c0-1.07.35-2.06 1-3z"/>',
+  clipboard:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+  plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  thumbsdown:'<path d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88z"/>',
+  rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  snow:'<path d="M2 12h20M12 2v20M6.34 6.34l11.32 11.32M17.66 6.34 6.34 17.66"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0z"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  sprout:'<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6c-.9.8-1.6 2-2.1 3.6 1.4 0 2.7-.5 3.6-1.5.9-1 1.4-2.3 1.4-3.6-1.3.1-2.2.5-2.9 1.5z"/>',
+  utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h0a2 2 0 0 0 2-2V2M5 11v11M11 2v20M16 11s2-2 2-6V2c-1.5 0-3 1.5-3 4v3c0 1.5 1 2 1 2zM16 11v11"/>',
+  film:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M17 7.5h4M3 12h18M3 16.5h4M17 16.5h4"/>',
+  bus:'<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3a1 1 0 0 0 1-1v-5a8 8 0 0 0-16 0v5a1 1 0 0 0 1 1h3"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>',
+  swap:'<path d="m17 3 4 4-4 4M21 7H7M7 21l-4-4 4-4M3 17h14"/>',
+  warn:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>'
+};
+function svg(name){return '<svg class="ico" viewBox="0 0 24 24">'+IC[name]+'</svg>';}
+function won(n){return '₩'+Math.round(n).toLocaleString('ko-KR');}
+
+// ── 상태 ─────────────────────────────────────────────────────
+var now = Date.now();
+var S = {
+  tab:'home',
+  saved:412000, streak:7, blocked:3, savedToGoal:340000, GOAL:500000,
+  savedFromWait:470000,
+  idc:100,
+  log:[
+    {action:'skip', score:2, price:32000, name:'텀블러'},
+    {action:'skip', score:1, price:54000, name:'무드등'},
+    {action:'buy',  score:5, price:21000, name:'책'}
+  ],
+  envelopes:[
+    {key:'food', name:'식비', ic:'utensils', used:220000, limit:300000, color:'green'},
+    {key:'fun', name:'여가', ic:'film', used:76000, limit:80000, color:'green'},
+    {key:'transit', name:'교통', ic:'bus', used:42000, limit:100000, color:'blue'},
+    {key:'shop', name:'쇼핑', ic:'bag', used:112000, limit:100000, color:'green'}
+  ],
+  wait:[
+    {id:1, name:'무선 이어폰', price:129000, reason:'지금 쓰는 게 한쪽이 안 들림', coolMs:72*3600000, readyAt:now+19*3600000, check:[null,null,null,null,null]},
+    {id:2, name:'니트 가디건', price:48000, reason:'그냥 예뻐서', coolMs:24*3600000, readyAt:now-1000, check:['y','n','y','n','n']}
+  ],
+  ui:{addOpen:false, checkOpen:null, moving:null, draftName:'', draftPrice:'', draftReason:''}
+};
+
+var COLOR={green:'var(--green)',blue:'var(--blue)',amber:'var(--amber)',red:'var(--red)'};
+
+var CHECK_Q=[
+  {t:'지금 기분 때문에 사려는 건 아닌가요?', h:'허전함·스트레스 해소용이면 잠시 멈추기', good:'n'},
+  {t:'필요한 건가요, 그냥 갖고 싶은 건가요?', h:'유행·남과의 비교가 이유라면 다시 생각', good:'n'},
+  {t:'이번 달 예산 안에서 살 수 있나요?', h:'잔고와 남은 예산 기준으로만 판단', good:'y'},
+  {t:'식은 지금도 여전히 필요한가요?', h:'처음 담을 때의 마음이 아직 그대로인가', good:'y'},
+  {t:'한 달 뒤에도 잘 썼다 싶을까요?', h:'미래의 내가 후회하지 않을 소비인가', good:'y'}
+];
+function checkResult(ans){var s=0,d=0;for(var i=0;i<5;i++){if(ans[i]!=null){d++;if(ans[i]===CHECK_Q[i].good)s++;}}return{s:s,done:d};}
+function coolHours(p){return p<10000?6:p<50000?24:72;}
+function fmtRemain(ms){if(ms<=0)return'다 식었어요';var h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);return h>=1?h+'시간 '+m+'분 남음':m+'분 남음';}
+function esc(s){return(s||'').replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+
+var toastTimer;
+function flash(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2200);
+}
+
+var TABS=[
+  {key:'home',label:'홈',ic:'home'},
+  {key:'pause',label:'멈춤',ic:'hand'},
+  {key:'wait',label:'대기실',ic:'hourglass'},
+  {key:'budget',label:'봉투',ic:'wallet'},
+  {key:'challenge',label:'챌린지',ic:'flame'},
+  {key:'review',label:'회고',ic:'clipboard'}
+];
+function go(tab){S.tab=tab;S.ui.checkOpen=null;S.ui.moving=null;render();if(tab==='pause'){pauseT=8;startPauseTimer();}}
+
+function viewHome(){
+  var nearLimit=S.envelopes.filter(function(e){return e.used/e.limit>=0.9&&e.used<=e.limit;}).length;
+  return '<div class="pad">'+
+    '<div class="row" style="margin-bottom:22px"><span style="font-size:15px;font-weight:500">6월 통제 현황</span>'+svg('bell')+'</div>'+
+    '<div style="text-align:center"><p class="muted" style="margin:0 0 6px">이번 달 안 쓰고 지킨 돈</p>'+
+    '<p class="big" style="color:var(--green)">'+won(S.saved)+'</p>'+
+    '<p class="hint" style="margin:6px 0 0">충동 막음 · 봉투 절약 합산</p></div></div>'+
+    '<div style="border-top:1px solid var(--line);padding:16px 20px;display:flex;justify-content:space-between">'+
+    stat(S.streak+'일','무지출 스트릭','var(--blue)')+stat(S.blocked+'건','충동 막음','var(--ink)')+stat(nearLimit+'개','한도 임박','var(--amber)')+'</div>'+
+    '<div style="border-top:1px solid var(--line);padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+    '<button class="btn" onclick="go(\'pause\')">'+svg('hand')+'멈춤 켜기</button>'+
+    '<button class="btn" onclick="go(\'wait\')">'+svg('hourglass')+'대기실</button></div>';
+}
+function stat(n,l,c){return '<div style="text-align:center"><p style="font-size:21px;font-weight:600;margin:0;color:'+c+'">'+n+'</p><p class="muted" style="margin:3px 0 0">'+l+'</p></div>';}
+
+function viewPause(){
+  return '<div class="pad" style="text-align:center;flex:1">'+
+    '<div style="width:64px;height:64px;border-radius:50%;background:var(--amberBg);display:flex;align-items:center;justify-content:center;margin:8px auto 16px;font-size:28px">✋</div>'+
+    '<p style="font-size:18px;font-weight:600;margin:0 0 4px">잠깐, 멈칫!</p>'+
+    '<p class="muted" style="margin:0 0 18px">무신사 · 후드티 ₩59,000</p>'+
+    '<div style="background:var(--surface2);border-radius:12px;padding:16px;margin-bottom:18px;text-align:left">'+
+    '<p class="muted" style="margin:0 0 10px">이 돈은 이렇게 바꿀 수 있어요</p>'+
+    '<p style="font-size:13px;margin:0 0 6px;color:var(--ink2);display:flex;align-items:center;gap:6px">'+svg('plane')+'제주 여행 목표의 이틀치</p>'+
+    '<p style="font-size:13px;margin:0;color:var(--ink2);display:flex;align-items:center;gap:6px">'+svg('flame')+'7일째 스트릭 유지</p></div>'+
+    '<div id="countdown" style="font-size:38px;font-weight:700;color:var(--amber);margin-bottom:16px">'+(pauseT>0?'00:0'+pauseT:'이제 결정하세요')+'</div>'+
+    '<button class="btn primary" style="margin-bottom:8px" onclick="pauseWait()">대기실에 넣어두기 (+₩59,000 절약)</button>'+
+    '<button class="btn" id="buyBtn" '+(pauseT>0?'disabled style="opacity:.5"':'')+' onclick="pauseBuy()">'+(pauseT>0?'잠깐 기다려 주세요…':'그래도 구매')+'</button></div>';
+}
+
+function viewWait(){
+  var u=S.ui, h='';
+  h+='<div class="pad">';
+  h+='<div class="row" style="margin-bottom:4px"><p class="ttl">대기실</p><span class="muted">'+S.wait.length+'개 식히는 중</span></div>';
+  h+='<p class="muted" style="margin:0 0 14px">사기 전에 담아두고, 식으면 다시 물어볼게요</p>';
+  h+='<button class="btn dash" style="margin-bottom:14px" onclick="toggleAdd()">'+svg('plus')+'사고 싶은 것 담기</button>';
+  if(u.addOpen){
+    var pInt=parseInt((u.draftPrice||'').replace(/[^0-9]/g,''),10);
+    h+='<div style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:16px">'+
+      '<input placeholder="무엇을 사고 싶나요?" value="'+esc(u.draftName)+'" oninput="S.ui.draftName=this.value" style="margin-bottom:8px">'+
+      '<input placeholder="가격 (원)" inputmode="numeric" value="'+esc(u.draftPrice)+'" oninput="S.ui.draftPrice=this.value;refreshCool()" style="margin-bottom:8px">'+
+      '<input placeholder="왜 사고 싶나요? (한 줄)" value="'+esc(u.draftReason)+'" oninput="S.ui.draftReason=this.value" style="margin-bottom:8px">'+
+      '<p class="hint" id="coolHint" style="margin:2px 2px 10px;display:flex;align-items:center;gap:5px">'+(pInt>0?svg('snow')+coolHours(pInt)+'시간 동안 식혀요':'')+'</p>'+
+      '<button class="btn primary" onclick="addWait()">담기</button></div>';
+  }
+  var sorted=S.wait.slice().sort(function(a,b){return b.price-a.price;});
+  if(!sorted.length&&!u.addOpen){
+    h+='<div style="text-align:center;padding:28px 0;color:var(--hint)"><div style="font-size:28px">⏳</div><p style="font-size:13px;margin:10px 0 0">아직 비어 있어요.<br>충동이 올 때 여기 먼저 담아보세요.</p></div>';
+  }
+  sorted.forEach(function(it,idx){
+    var ready=it.readyAt<=now, remain=it.readyAt-now, top=idx===0&&sorted.length>1;
+    var r=checkResult(it.check), allDone=r.done===5;
+    var lean=allDone?(r.s>=4?'buy':r.s>=3?'mid':'skip'):null;
+    var opened=u.checkOpen===it.id;
+    h+='<div class="card" style="margin-bottom:10px;'+(ready?'border-color:var(--green);background:var(--greenBg)':'')+'">';
+    h+='<div class="row" style="align-items:flex-start"><div style="flex:1"><p style="font-size:14px;font-weight:500;margin:0 0 2px">'+esc(it.name)+(top?' <span style="font-size:10px;color:var(--amber);font-weight:500">가장 비싼 고민</span>':'')+'</p>'+
+      '<p class="muted" style="margin:0">'+won(it.price)+'</p></div>'+
+      '<span class="pill" style="'+(ready?'background:var(--green);color:#fff':'background:var(--amberBg);color:var(--amber)')+'">'+(ready?'다 식음':fmtRemain(remain))+'</span></div>';
+    if(it.reason)h+='<p class="hint" style="margin:8px 0 0;font-style:italic">"'+esc(it.reason)+'"</p>';
+    if(!ready)h+='<div class="bar" style="height:4px;margin-top:10px"><i style="background:var(--amber);width:'+Math.round((1-remain/it.coolMs)*100)+'%"></i></div>';
+    h+='<button class="btn" style="margin-top:10px;padding:9px;font-size:12px" onclick="toggleCheck('+it.id+')">'+svg('clipboard')+(r.done===0?'사기 전 5가지 점검하기':allDone?'점검 완료 · 점수 '+r.s+'/5':'점검 중 '+r.done+'/5')+'</button>';
+    if(opened){
+      h+='<div style="margin-top:8px;background:var(--surface2);border-radius:10px;padding:12px">';
+      CHECK_Q.forEach(function(q,qi){
+        var a=it.check[qi];
+        h+='<div style="padding-bottom:10px;margin-bottom:10px;'+(qi<4?'border-bottom:1px solid var(--line)':'')+'">'+
+          '<p style="font-size:12.5px;font-weight:500;margin:0 0 2px">'+(qi+1)+'. '+q.t+'</p>'+
+          '<p class="hint" style="margin:0 0 8px">'+q.h+'</p>'+
+          '<div style="display:flex;gap:6px">'+
+          '<button class="opt" style="'+(a==='y'?'background:var(--green);color:#fff;border-color:var(--green)':'')+'" onclick="setCheck('+it.id+','+qi+',\'y\')">예</button>'+
+          '<button class="opt" style="'+(a==='n'?'background:var(--red);color:#fff;border-color:var(--red)':'')+'" onclick="setCheck('+it.id+','+qi+',\'n\')">아니오</button></div></div>';
+      });
+      if(allDone){
+        var bg=lean==='buy'?'var(--greenBg)':lean==='mid'?'var(--amberBg)':'var(--redBg)';
+        var fg=lean==='buy'?'var(--green)':lean==='mid'?'var(--amber)':'var(--red)';
+        var tt=lean==='buy'?'사도 좋아요':lean==='mid'?'한 번 더 생각':'멈추는 게 좋아요';
+        var ds=lean==='buy'?'충분히 따져봤고 후회 없을 소비예요':lean==='mid'?'조금 더 식혀보는 걸 권해요':'지금은 충동에 가까워요';
+        h+='<div style="border-radius:9px;padding:10px;text-align:center;background:'+bg+';color:'+fg+'">'+
+          '<p style="font-size:13px;font-weight:600;margin:0 0 2px">'+tt+' ('+r.s+'/5)</p><p style="font-size:11px;margin:0;opacity:.85">'+ds+'</p></div>';
+      }
+      h+='</div>';
+    }
+    if(ready){
+      h+='<button class="btn primary" style="margin-top:11px;padding:9px;font-size:12px" onclick="decideWait('+it.id+',\'skip\')">'+svg('thumbsdown')+'안 살래요 (+'+won(it.price)+' 절약)</button>';
+      h+='<div style="display:flex;gap:6px;margin-top:6px">'+
+        '<button class="btn" style="padding:9px;font-size:12px" onclick="decideWait('+it.id+',\'buy\')">살래요</button>'+
+        '<button class="btn" style="padding:9px;font-size:12px;color:var(--blue)" onclick="decideWait('+it.id+',\'again\')">'+svg('rotate')+'더 식히기</button></div>';
+      if(allDone&&lean==='skip')h+='<p style="font-size:11px;color:var(--green);margin:7px 2px 0;text-align:center">점검 결과는 "안 살래요"를 추천해요</p>';
+      if(allDone&&lean==='buy')h+='<p style="font-size:11px;color:var(--sub);margin:7px 2px 0;text-align:center">점검 결과는 "살래요"여도 괜찮아요</p>';
+    }
+    h+='</div>';
+  });
+  if(S.savedFromWait>0)h+='<div style="background:var(--surface2);border-radius:12px;padding:12px 14px;text-align:center;margin-top:4px"><p class="muted" style="margin:0 0 2px">대기실에서 그냥 식어버린 충동</p><p style="font-size:20px;font-weight:600;margin:0;color:var(--green)">'+won(S.savedFromWait)+' 절약</p></div>';
+  h+='</div>';
+  return h;
+}
+
+function viewBudget(){
+  var u=S.ui, h='<div class="pad">';
+  h+='<p class="ttl">예산 봉투</p><p class="muted" style="margin:0 0 16px">봉투가 비면 다른 봉투에서 옮겨 써야 해요</p>';
+  S.envelopes.forEach(function(e){
+    var pct=Math.round(e.used/e.limit*100), over=e.used>e.limit, near=pct>=90&&!over;
+    var color=over?'var(--red)':near?'var(--amber)':COLOR[e.color];
+    h+='<div style="margin-bottom:16px">'+
+      '<div class="row" style="font-size:13px;margin-bottom:6px"><span style="font-weight:500;display:flex;align-items:center;gap:5px">'+svg(e.ic)+e.name+'</span>'+
+      '<span style="color:'+color+';font-weight:500">'+won(e.used)+' / '+won(e.limit)+'</span></div>'+
+      '<div class="bar"><i style="background:'+color+';width:'+Math.min(100,pct)+'%"></i></div>'+
+      '<div class="row" style="margin-top:5px"><span style="font-size:11px;color:'+(over?'var(--red)':'var(--hint)')+'">'+
+      (over?'한도 초과 +'+won(e.used-e.limit):near?'한도 임박 · 멈춤 자동 켜짐':'남은 '+won(e.limit-e.used))+'</span>'+
+      '<button style="font-size:11px;color:var(--blue);font-weight:500;padding:0" onclick="toggleMove(\''+e.key+'\')">예산 옮기기</button></div>';
+    if(u.moving===e.key){
+      h+='<div style="margin-top:8px;background:var(--blueBg);border-radius:10px;padding:10px">'+
+        '<p style="font-size:11px;color:var(--blue);margin:0 0 8px;display:flex;align-items:center;gap:5px">'+svg('swap')+e.name+' 봉투에 ₩30,000 채우기 — 어디서?</p>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">';
+      S.envelopes.filter(function(o){return o.key!==e.key&&o.limit-o.used>=30000;}).forEach(function(o){
+        h+='<button style="font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)" onclick="moveBudget(\''+o.key+'\',\''+e.key+'\')">'+o.name+'에서</button>';
+      });
+      h+='</div></div>';
+    }
+    h+='</div>';
+  });
+  h+='<div style="display:flex;align-items:center;gap:8px;background:var(--redBg);border-radius:10px;padding:11px;margin-top:8px">'+svg('warn')+'<p style="font-size:12px;margin:0;color:var(--red)">초과한 봉투는 이번 달 결제 시 멈춤이 항상 켜집니다</p></div>';
+  h+='</div>';
+  return h;
+}
+
+function viewChallenge(){
+  var days=[true,true,false,true,true,true,null];
+  var pct=Math.round(S.savedToGoal/S.GOAL*100);
+  var cells=days.map(function(ok){
+    if(ok===true)return '<div style="aspect-ratio:1;border-radius:8px;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff">'+svg('check')+'</div>';
+    if(ok===false)return '<div style="aspect-ratio:1;border-radius:8px;background:rgba(120,120,110,.18)"></div>';
+    return '<div style="aspect-ratio:1;border-radius:8px;border:1.5px dashed var(--line2)"></div>';
+  }).join('');
+  return '<div class="pad">'+
+    '<p style="font-size:16px;font-weight:600;margin:0 0 4px;text-align:center">무지출 챌린지 🔥</p>'+
+    '<p class="muted" style="margin:0 0 18px;text-align:center">이번 주 '+days.filter(Boolean).length+'/7일 성공</p>'+
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px">'+cells+'</div>'+
+    '<div style="background:var(--surface2);border-radius:12px;padding:16px;text-align:center;margin-bottom:14px">'+
+    '<div style="width:56px;height:56px;border-radius:50%;background:var(--greenBg);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--green)">'+svg('sprout')+'</div>'+
+    '<p class="muted" style="margin:0 0 4px">절약액으로 모은 돈</p>'+
+    '<p style="font-size:26px;font-weight:600;margin:0;color:var(--green)">'+won(S.savedToGoal)+'</p>'+
+    '<div class="bar" style="margin-top:12px"><i style="background:var(--green);width:'+pct+'%"></i></div>'+
+    '<p class="hint" style="margin:8px 0 0">🏝 제주 여행까지 '+pct+'%</p></div>'+
+    '<button class="btn" onclick="flash(\'팁: 장바구니는 하루 묵혔다가 다시 보기\')">동기부여 팁 받기</button></div>';
+}
+
+function viewReview(){
+  var skips=S.log.filter(function(l){return l.action==='skip';});
+  var checkedSkips=skips.filter(function(l){return l.score!=null;});
+  var savedTotal=skips.reduce(function(a,l){return a+l.price;},0);
+  var lowScoreStops=skips.filter(function(l){return l.score!=null&&l.score<=2;}).length;
+  var avgScore=checkedSkips.length?(checkedSkips.reduce(function(a,l){return a+l.score;},0)/checkedSkips.length):0;
+  var dist={danger:0,mid:0,safe:0};
+  S.log.forEach(function(l){if(l.score==null)return;if(l.score<=2)dist.danger++;else if(l.score===3)dist.mid++;else dist.safe++;});
+  var totalScored=dist.danger+dist.mid+dist.safe||1;
+  return '<div class="pad">'+
+    '<p style="font-size:16px;font-weight:600;margin:0 0 2px">이번 주 돌아보기</p>'+
+    '<p class="muted" style="margin:0 0 16px">6월 3주차</p>'+
+    '<div style="display:flex;align-items:center;gap:10px;background:var(--greenBg);border-radius:12px;padding:13px;margin-bottom:12px">'+svg('trophy')+
+    '<p style="font-size:13px;margin:0;color:var(--green)">충동 6번 중 5번을 이겼어요. 잘했어요!</p></div>'+
+    '<div class="grid2" style="margin-bottom:12px">'+
+    '<div class="metric"><p class="muted" style="margin:0">점검 후 멈춘 돈</p><p class="v" style="color:var(--green)">'+won(savedTotal)+'</p></div>'+
+    '<div class="metric"><p class="muted" style="margin:0">평균 점검 점수</p><p class="v">'+avgScore.toFixed(1)+'<span class="muted" style="font-size:13px"> /5</span></p></div></div>'+
+    '<div class="card" style="margin-bottom:12px"><p class="muted" style="margin:0 0 10px">점검 점수 분포 — 낮을수록 충동이었어요</p>'+
+    '<div style="display:flex;gap:0;margin-bottom:8px;height:10px;border-radius:99px;overflow:hidden;background:rgba(120,120,110,.15)">'+
+    '<div style="width:'+(dist.danger/totalScored*100)+'%;background:var(--red)"></div>'+
+    '<div style="width:'+(dist.mid/totalScored*100)+'%;background:var(--amber)"></div>'+
+    '<div style="width:'+(dist.safe/totalScored*100)+'%;background:var(--green)"></div></div>'+
+    '<div style="display:flex;justify-content:space-between;font-size:11px">'+
+    '<span style="color:var(--red)">충동 '+dist.danger+'</span><span style="color:var(--amber)">애매 '+dist.mid+'</span><span style="color:var(--green)">합리 '+dist.safe+'</span></div></div>'+
+    '<div class="card" style="margin-bottom:14px"><p class="muted" style="margin:0 0 6px">점검이 막아준 충동</p>'+
+    '<p style="font-size:13px;margin:0;display:flex;align-items:center;gap:5px">'+svg('clock')+'2점 이하로 멈춘 소비가 '+lowScoreStops+'건</p>'+
+    '<p class="hint" style="margin:6px 0 0">점검 안 했으면 샀을 가능성이 큰 것들이에요</p></div>'+
+    '<button class="btn" onclick="flash(\'금요일 밤 9시에 알림을 걸어둘게요\')">이번 주 약점 코칭 받기</button></div>';
+}
+
+function render(){
+  var v={home:viewHome,pause:viewPause,wait:viewWait,budget:viewBudget,challenge:viewChallenge,review:viewReview}[S.tab]();
+  document.getElementById('screen').innerHTML=v;
+  document.getElementById('nav').innerHTML=TABS.map(function(t){
+    return '<button class="'+(S.tab===t.key?'on':'')+'" onclick="go(\''+t.key+'\')">'+svg(t.ic)+'<span>'+t.label+'</span></button>';
+  }).join('');
+}
+
+var pauseT=8, pauseTimer=null;
+function startPauseTimer(){
+  clearInterval(pauseTimer);
+  pauseTimer=setInterval(function(){
+    if(S.tab!=='pause'){clearInterval(pauseTimer);return;}
+    if(pauseT>0){pauseT--;
+      var cd=document.getElementById('countdown');
+      if(cd)cd.textContent=pauseT>0?'00:0'+pauseT:'이제 결정하세요';
+      if(pauseT===0){var b=document.getElementById('buyBtn');if(b){b.disabled=false;b.style.opacity='1';b.textContent='그래도 구매';}}
+    } else clearInterval(pauseTimer);
+  },1000);
+}
+function pauseWait(){
+  var hh=coolHours(59000);
+  S.wait.push({id:++S.idc,name:'무신사 후드티',price:59000,reason:'결제 직전에 멈칫함',coolMs:hh*3600000,readyAt:Date.now()+hh*3600000,check:[null,null,null,null,null]});
+  flash('대기실에 넣었어요 · 식으면 다시 물어볼게요');pauseT=8;go('wait');
+}
+function pauseBuy(){if(pauseT>0)return;flash('이번엔 졌지만, 회고에서 다시 봐요');pauseT=8;go('review');}
+
+function toggleAdd(){S.ui.addOpen=!S.ui.addOpen;render();}
+function refreshCool(){
+  var p=parseInt((S.ui.draftPrice||'').replace(/[^0-9]/g,''),10);
+  var el=document.getElementById('coolHint');
+  if(el)el.innerHTML=p>0?svg('snow')+coolHours(p)+'시간 동안 식혀요':'';
+}
+function addWait(){
+  var n=(S.ui.draftName||'').trim();
+  var p=parseInt((S.ui.draftPrice||'').replace(/[^0-9]/g,''),10);
+  if(!n||!p)return;
+  var hh=coolHours(p);
+  S.wait.push({id:++S.idc,name:n,price:p,reason:(S.ui.draftReason||'').trim(),coolMs:hh*3600000,readyAt:Date.now()+hh*3600000,check:[null,null,null,null,null]});
+  S.ui.draftName='';S.ui.draftPrice='';S.ui.draftReason='';S.ui.addOpen=false;
+  flash('대기실에 담았어요 · '+hh+'시간 식히는 중');render();
+}
+function toggleCheck(id){S.ui.checkOpen=S.ui.checkOpen===id?null:id;render();}
+function setCheck(id,qi,v){var it=S.wait.find(function(w){return w.id===id;});if(it){it.check[qi]=v;render();}}
+function decideWait(id,action){
+  var it=S.wait.find(function(w){return w.id===id;});if(!it)return;
+  var r=checkResult(it.check);
+  if(action==='skip'){
+    S.wait=S.wait.filter(function(w){return w.id!==id;});
+    S.saved+=it.price;S.savedFromWait+=it.price;S.savedToGoal=Math.min(S.GOAL,S.savedToGoal+it.price);S.blocked++;
+    S.log.push({action:'skip',score:r.done===5?r.s:null,price:it.price,name:it.name});
+    flash('잘 참았어요! +'+won(it.price)+' 절약');go('review');
+  } else if(action==='buy'){
+    S.wait=S.wait.filter(function(w){return w.id!==id;});
+    S.log.push({action:'buy',score:r.done===5?r.s:null,price:it.price,name:it.name});
+    flash('충분히 고민했으니 후회 없는 소비예요');render();
+  } else if(action==='again'){
+    it.coolMs=24*3600000;it.readyAt=Date.now()+24*3600000;
+    flash('24시간 더 식혀볼게요');render();
+  }
+}
+
+function toggleMove(k){S.ui.moving=S.ui.moving===k?null:k;render();}
+function moveBudget(from,to){
+  var amt=30000;
+  S.envelopes.forEach(function(e){if(e.key===from)e.limit-=amt;if(e.key===to)e.limit+=amt;});
+  var fn=S.envelopes.find(function(e){return e.key===from;}).name;
+  var tn=S.envelopes.find(function(e){return e.key===to;}).name;
+  S.ui.moving=null;flash(fn+' → '+tn+'로 '+won(amt)+' 옮겼어요');render();
+}
+
+setInterval(function(){now=Date.now();if(S.tab==='wait')render();},1000);
+
+render();
+</script>
+</body>
+</html>
